@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, ChevronRight, CircleHelp, Grid2X2, Heart, Menu, Plus, Scale, Search, ShoppingBag, Tag, UserRound, X } from 'lucide-react'
 import { categories, categoryUrl } from '@/lib/store'
 
@@ -31,6 +31,9 @@ export function StoreShell({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([])
   const [comparison, setComparison] = useState<string[]>([])
   const [recent, setRecent] = useState<string[]>([])
+  const viewed = useCallback((id: string) => {
+    setRecent(prev => prev[0] === id ? prev : [id, ...prev.filter(x => x !== id)].slice(0, 6))
+  }, [])
   const [menu, setMenu] = useState(false)
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
@@ -44,7 +47,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
   function search(event: FormEvent<HTMLFormElement>) { event.preventDefault(); closeMenu(); router.push(query.trim() ? `/catalog?q=${encodeURIComponent(query.trim())}` : '/catalog') }
   const cartSize = Object.values(cart).reduce((a, b) => a + b, 0)
   const actions = [[UserRound, 'Кабінет', '/account', 0], [Heart, 'Обране', '/favorites', favorites.length], [Scale, 'Порівняння', '/compare', comparison.length], [ShoppingBag, 'Кошик', '/cart', cartSize]] as const
-  return <StoreContext.Provider value={{ cart, favorites, comparison, recent, count, toggle, viewed: setViewed, clear: () => setCart({}) }}>
+  return <StoreContext.Provider value={{ cart, favorites, comparison, recent, count, toggle, viewed, clear: () => setCart({}) }}>
     <a className="skip-link" href="#content">Перейти до вмісту</a>
     <header className="site-header">
       <div className="utility"><div className="wrap utility-inner"><div><span className="top-dot" /> Медтехніка для дому та професіоналів</div><nav aria-label="Інформація"><Link href="/about">Про нас</Link><Link href="/delivery">Доставка й оплата</Link><Link href="/contacts">Контакти</Link><span className="language">UA</span></nav></div></div>
@@ -59,5 +62,4 @@ export function StoreShell({ children }: { children: ReactNode }) {
     <footer className="footer"><div className="wrap footer-grid"><div><Logo /><p>Медтехніка для дому та професіоналів.</p><span className="footer-domain">med-e.com.ua</span></div><div><h2>Каталог</h2>{categories.slice(0, 4).map(item => <Link key={item.id} href={categoryUrl(item.id)}>{item.name}</Link>)}</div><div><h2>Покупцям</h2><Link href="/delivery">Доставка та оплата</Link><Link href="/returns">Обмін та повернення</Link><Link href="/compare">Порівняння товарів</Link></div><div><h2>Про магазин</h2><Link href="/about">Про Med-e</Link><Link href="/contacts">Контакти</Link><Link href="/clinics">Для клінік</Link></div></div><div className="wrap footer-bottom"><span>© Med-e · med-e.com.ua</span><span>Демонстраційна вітрина</span></div></footer>
     <div role="status" className={notice ? 'notice' : 'sr-only'}>{notice}</div>
   </StoreContext.Provider>
-  function setViewed(id: string) { setRecent(prev => prev[0] === id ? prev : [id, ...prev.filter(x => x !== id)].slice(0, 6)) }
 }

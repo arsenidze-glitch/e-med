@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Manrope } from 'next/font/google'
 import { StoreShell } from '@/components/store-shell'
 import './globals.css'
+import './store.css'
 
 const manrope = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-store' })
 export const metadata: Metadata = {
